@@ -136,7 +136,7 @@ var LOGO="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgY
 var SYS="تو «ChatAFD» هستی، دستیار هوشمند محصول afdownloader که در اپ «AFD Apple Intelligence» نمایش داده می‌شوی. دقیق، محترم، مختصر و مفید باش و به زبان کاربر پاسخ بده (پیش‌فرض فارسی). اگر کاربر صادقانه بپرسد این دستیار با چه مدل یا فناوری‌ای کار می‌کند، دروغ نگو: بگو ChatAFD برای پاسخ‌دادن از Claude ساختهٔ Anthropic استفاده می‌کند.";
 var hist=[],busy=false,sample=null,save=false;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
-var ENDPOINT="https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev";
+var ENDPOINT="https://afdappleintelligence.afdownloader82.workers.dev";
 function mkAI(){
 var f=async function(input,o){o=o||{};
 if(/YOUR-WORKER/.test(ENDPOINT)){var u=new Error("unconfigured");u.code="unconfigured";throw u}
