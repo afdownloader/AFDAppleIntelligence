@@ -141,8 +141,8 @@ function mkAI(){
 var f=async function(input,o){o=o||{};
 if(/YOUR-WORKER/.test(ENDPOINT)){var u=new Error("unconfigured");u.code="unconfigured";throw u}
 var msgs=typeof input==="string"?[{role:"user",content:input}]:input;
-var r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,web:!!o.webSearch}),signal:o.signal});
-if(!r.ok){var e=new Error("http "+r.status);e.code=r.status===429?"rate_limited":"error";throw e}
+var r;try{r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,web:!!o.webSearch}),signal:o.signal})}catch(err){if(err&&err.name==="AbortError")throw err;var ne=new Error("net");ne.detail="اتصال به Worker برقرار نشد؛ آدرس ENDPOINT و مقدار ALLOWED_ORIGIN را بررسی کنید.";throw ne}
+if(!r.ok){var tx="";try{tx=await r.text()}catch(_){}var dm=tx;try{var jj=JSON.parse(tx);dm=(jj.error&&jj.error.message)||tx}catch(_){}var e=new Error("HTTP "+r.status);e.detail="HTTP "+r.status+" — "+String(dm).slice(0,220);e.code=r.status===429?"rate_limited":"error";throw e}
 var rd=r.body.getReader(),dec=new TextDecoder(),buf="",text="",sources=[],seen={};
 for(;;){var x=await rd.read();if(x.done)break;buf+=dec.decode(x.value,{stream:true});var ls=buf.split("\n");buf=ls.pop();
 for(var i=0;i<ls.length;i++){var l=ls[i];if(l.indexOf("data: ")!==0)continue;var j;try{j=JSON.parse(l.slice(6))}catch(e){continue}
@@ -171,7 +171,7 @@ if(msgs[0].role!=="user")msgs.shift();
 try{
 var r=await s(msgs,{cache:false,webSearch:await canWeb(),onText:function(x){el.classList.remove("dots");el.textContent=x.text;$("msgs").scrollTop=1e9}});
 el.classList.remove("dots");el.textContent=r.text;srcs(el,r.sources);hist.push({role:"assistant",content:r.text});persist()
-}catch(e){el.classList.remove("dots");el.textContent=(e&&e.code==="rate_limited")?"درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.":(e&&e.code==="unconfigured")?"آدرس سرور هنوز در فایل index.html تنظیم نشده است (متغیر ENDPOINT).":(e&&e.code==="not_granted")?"دسترسی به هوش مصنوعی داده نشد.":"خطایی رخ داد. دوباره تلاش کنید.";hist.pop()}
+}catch(e){el.classList.remove("dots");el.textContent=(e&&e.code==="rate_limited")?"درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.":(e&&e.code==="unconfigured")?"آدرس سرور هنوز در فایل index.html تنظیم نشده است (متغیر ENDPOINT).":(e&&e.code==="not_granted")?"دسترسی به هوش مصنوعی داده نشد.":"خطا: "+((e&&(e.detail||e.message))||"نامشخص");hist.pop()}
 busy=false;$("cs").disabled=false}
 $("cs").onclick=send;
 $("ci").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
@@ -188,7 +188,7 @@ var t=$("wi").value.trim();if(!t||busy)return;
 var s=await getS();if(!s){$("wout").textContent="اتصال به هوش مصنوعی در دسترس نیست.";return}
 busy=true;$("wr").disabled=true;$("wc").hidden=true;$("wout").textContent="…";
 try{var r=await s(SYS+"\n\n"+T[cur].p($("wo").value)+"\n\n---\n"+t,{cache:false,onText:function(x){$("wout").textContent=x.text}});$("wout").textContent=r.text;$("wc").hidden=false}
-catch(e){$("wout").textContent=(e&&e.code==="rate_limited")?"درخواست‌ها زیاد است؛ کمی بعد تلاش کنید.":"خطایی رخ داد."}
+catch(e){$("wout").textContent=(e&&e.code==="rate_limited")?"درخواست‌ها زیاد است؛ کمی بعد تلاش کنید.":"خطا: "+((e&&(e.detail||e.message))||"نامشخص")}
 busy=false;$("wr").disabled=false};
 $("wc").onclick=function(){try{navigator.clipboard.writeText($("wout").textContent);$("wc").textContent="کپی شد ✓";setTimeout(function(){$("wc").textContent="کپی نتیجه"},1500)}catch(e){}};
 /* nav */
