@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <title>AFD Apple Intelligence</title>
-<meta name="claude:search" content="AFD Apple Intelligence is a Persian-language AI assistant app with an iOS Liquid Glass look. It has a chat tab, writing tools (summarize, rewrite, proofread, translate) and a privacy tab. Similar to Apple Intelligence or Siri-style assistants.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AFD Intelligence">
@@ -72,7 +71,7 @@ nav button.on{background:var(--gl2);color:var(--tx);box-shadow:inset 0 1px 0 var
 <body>
 <div class="bg"><i></i><i></i><i></i></div>
 <div class="app">
-<header class="glass"><img class="logo" id="hl" alt="AFD Apple Intelligence"><div><b>AFD Apple Intelligence</b><small>ChatAFD · دستیار هوشمند و خصوصی</small></div><div class="sp"></div><claude-header></claude-header></header>
+<header class="glass"><img class="logo" id="hl" alt="AFD Apple Intelligence"><div><b>AFD Apple Intelligence</b><small>ChatAFD · دستیار هوشمند و خصوصی</small></div><div class="sp"></div></header>
 <main>
 <section class="pane on" id="p-chat">
 <div class="scroll" id="msgs"></div>
@@ -93,6 +92,7 @@ nav button.on{background:var(--gl2);color:var(--tx);box-shadow:inset 0 1px 0 var
 <div id="m-gen">
 <div class="glass box"><textarea id="gp" rows="3" placeholder="تصویر مورد نظر را توصیف کنید…" aria-label="توصیف تصویر"></textarea></div>
 <div class="glass box"><select id="gs" aria-label="سبک"><option>مینیمال و تمیز</option><option>سه‌بعدی نئونی با نورپردازی</option><option>آبرنگ ظریف</option><option>آیکون براق شیشه‌ای</option><option>پس‌زمینهٔ انتزاعی با گرادیان</option><option>تصویرسازی سینمایی با جزئیات بالا</option></select></div>
+<div class="glass box"><select id="gf" aria-label="فرمت خروجی"><option value="png">خروجی PNG (پیش‌فرض)</option><option value="jpg">خروجی JPG</option><option value="svg">خروجی SVG برداری</option></select></div>
 <button class="btn" id="gb">ساخت تصویر</button>
 <div id="gm" class="err" aria-live="polite"></div>
 <img id="go" class="pic" hidden alt="تصویر ساخته‌شده">
@@ -105,6 +105,7 @@ nav button.on{background:var(--gl2);color:var(--tx);box-shadow:inset 0 1px 0 var
 <div id="ew" hidden style="display:flex;flex-direction:column;gap:10px">
 <div class="glass box"><canvas id="ec" class="pic" style="width:100%;height:auto;border-radius:16px"></canvas></div>
 <div class="glass" id="es"></div>
+<div class="glass box"><select id="ef2" aria-label="فرمت خروجی"><option value="png">خروجی PNG (پیش‌فرض)</option><option value="jpg">خروجی JPG</option></select></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="er">چرخش ۹۰°</button><button class="btn ghost" id="ep">آینه</button><button class="btn ghost" id="ez">بازنشانی</button><button class="btn" id="ed">ذخیره / اشتراک</button></div>
 <img id="eo" class="pic" hidden alt="نتیجهٔ نهایی"><small id="eh" style="color:var(--tx2)"></small>
 </div></div>
@@ -113,6 +114,7 @@ nav button.on{background:var(--gl2);color:var(--tx);box-shadow:inset 0 1px 0 var
 <div class="scroll">
 <div class="glass">
 <div class="row"><div><b>ذخیرهٔ گفتگو روی همین دستگاه</b><small>گفتگوها فقط در مرورگر شما نگه‌داری می‌شوند و جای دیگری ذخیره نمی‌شوند.</small></div><input type="checkbox" class="sw" id="sv" aria-label="ذخیرهٔ گفتگو"></div>
+<div class="row"><div><b>جستجوی خودکار در وب</b><small>برای سؤال‌هایی که اطلاعات به‌روز می‌خواهند، دستیار خودش در وب جستجو می‌کند و منبع‌ها را زیر پاسخ می‌گذارد. عبارت‌های جستجو ممکن است به موتور جستجو برسد؛ اطلاعات خصوصی ننویسید.</small></div><input type="checkbox" class="sw" id="ws" checked aria-label="جستجوی وب"></div>
 <div class="row"><div><b>حالت تیره</b><small>پیش‌فرض: مطابق تنظیم دستگاه</small></div><input type="checkbox" class="sw" id="dk" aria-label="حالت تیره"></div>
 </div>
 <div class="glass box"><b>این اپ چگونه از حریم خصوصی شما محافظت می‌کند</b><br><small style="color:var(--tx2)">بدون ثبت‌نام، بدون ردیاب و بدون تبلیغات. هیچ اسکریپت بیرونی بارگذاری نمی‌شود. درخواست‌های هوش مصنوعی از طریق Claude انجام می‌شوند و تنها با اجازهٔ شما و هنگام فشردن دکمه ارسال می‌شوند. هیچ اطلاعات حساسی (رمز، کارت بانکی) وارد نکنید.</small></div>
@@ -134,7 +136,25 @@ var LOGO="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAcFBQYFBAcGBgY
 var SYS="تو «ChatAFD» هستی، دستیار هوشمند محصول afdownloader که در اپ «AFD Apple Intelligence» نمایش داده می‌شوی. دقیق، محترم، مختصر و مفید باش و به زبان کاربر پاسخ بده (پیش‌فرض فارسی). اگر کاربر صادقانه بپرسد این دستیار با چه مدل یا فناوری‌ای کار می‌کند، دروغ نگو: بگو ChatAFD برای پاسخ‌دادن از Claude ساختهٔ Anthropic استفاده می‌کند.";
 var hist=[],busy=false,sample=null,save=false;
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
-async function getS(){if(sample)return sample;try{sample=await window.claude.use("sample")}catch(e){sample=null}return sample}
+var ENDPOINT="https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev";
+function mkAI(){
+var f=async function(input,o){o=o||{};
+if(/YOUR-WORKER/.test(ENDPOINT)){var u=new Error("unconfigured");u.code="unconfigured";throw u}
+var msgs=typeof input==="string"?[{role:"user",content:input}]:input;
+var r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,web:!!o.webSearch}),signal:o.signal});
+if(!r.ok){var e=new Error("http "+r.status);e.code=r.status===429?"rate_limited":"error";throw e}
+var rd=r.body.getReader(),dec=new TextDecoder(),buf="",text="",sources=[],seen={};
+for(;;){var x=await rd.read();if(x.done)break;buf+=dec.decode(x.value,{stream:true});var ls=buf.split("\n");buf=ls.pop();
+for(var i=0;i<ls.length;i++){var l=ls[i];if(l.indexOf("data: ")!==0)continue;var j;try{j=JSON.parse(l.slice(6))}catch(e){continue}
+if(j.type==="content_block_delta"&&j.delta&&j.delta.type==="text_delta"){text+=j.delta.text;if(o.onText)o.onText({text:text,delta:j.delta.text})}
+else if(j.type==="content_block_start"&&j.content_block){var cb=j.content_block;
+if(cb.type==="text"&&text)text+="\n\n";
+if(cb.type==="web_search_tool_result"&&Array.isArray(cb.content))cb.content.forEach(function(c){if(c.url&&!seen[c.url]){seen[c.url]=1;sources.push({url:c.url,title:c.title})}})}
+else if(j.type==="error"){var e2=new Error("api");e2.code="error";throw e2}}}
+return{text:text,sources:sources,truncated:false}};
+f.limits=async function(){return{webSearch:true,images:false}};
+return f}
+async function getS(){if(!sample)sample=mkAI();return sample}
 function add(role,text){var d=document.createElement("div");d.className="msg glass "+(role==="user"?"u":"a");d.textContent=text;var m=$("msgs");var e=m.querySelector(".empty");if(e)e.remove();m.appendChild(d);m.scrollTop=m.scrollHeight;return d}
 function empty(){var m=$("msgs");m.innerHTML="";var d=document.createElement("div");d.className="empty";d.innerHTML="<img class='hero' src='"+LOGO+"' alt='AFD Apple Intelligence'><br><img class='av' src='"+HEAD+"' alt=''><br><b>سلام! من ChatAFD هستم. چطور می‌تونم کمکتون کنم؟</b><div class='chips'></div>";["یه ایدهٔ خلاقانه بده","این هفته چطور منظم‌تر باشم؟","اصطلاح «هوش مصنوعی» رو ساده توضیح بده"].forEach(function(t){var c=document.createElement("button");c.className="chip";c.textContent=t;c.onclick=function(){$("ci").value=t;send()};d.querySelector(".chips").appendChild(c)});m.appendChild(d)}
 function persist(){if(save)ls("afd_hist",JSON.stringify(hist.slice(-40)))}
@@ -149,9 +169,9 @@ var msgs=hist.slice(-20).map(function(m){return{role:m.role,content:m.content}})
 msgs[0]={role:"user",content:SYS+"\n\n"+(msgs[0].role==="user"?msgs[0].content:"")};
 if(msgs[0].role!=="user")msgs.shift();
 try{
-var r=await s(msgs,{cache:false,onText:function(x){el.classList.remove("dots");el.textContent=x.text;$("msgs").scrollTop=1e9}});
-el.classList.remove("dots");el.textContent=r.text;hist.push({role:"assistant",content:r.text});persist()
-}catch(e){el.classList.remove("dots");el.textContent=(e&&e.code==="rate_limited")?"درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.":(e&&e.code==="not_granted")?"دسترسی به هوش مصنوعی داده نشد.":"خطایی رخ داد. دوباره تلاش کنید.";hist.pop()}
+var r=await s(msgs,{cache:false,webSearch:await canWeb(),onText:function(x){el.classList.remove("dots");el.textContent=x.text;$("msgs").scrollTop=1e9}});
+el.classList.remove("dots");el.textContent=r.text;srcs(el,r.sources);hist.push({role:"assistant",content:r.text});persist()
+}catch(e){el.classList.remove("dots");el.textContent=(e&&e.code==="rate_limited")?"درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.":(e&&e.code==="unconfigured")?"آدرس سرور هنوز در فایل index.html تنظیم نشده است (متغیر ENDPOINT).":(e&&e.code==="not_granted")?"دسترسی به هوش مصنوعی داده نشد.":"خطایی رخ داد. دوباره تلاش کنید.";hist.pop()}
 busy=false;$("cs").disabled=false}
 $("cs").onclick=send;
 $("ci").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
@@ -183,18 +203,22 @@ var th=ls("afd_theme");if(th){document.documentElement.setAttribute("data-theme"
 save=ls("afd_save")==="1";$("sv").checked=save;
 if(save){try{hist=JSON.parse(ls("afd_hist")||"[]")}catch(e){hist=[]}}
 if(hist.length){$("msgs").innerHTML="";hist.forEach(function(m){add(m.role,m.content)})}else empty();
+async function canWeb(){if(!$("ws").checked)return false;try{var s=await getS();var L=s&&s.limits?await s.limits():null;return !!(L&&L.webSearch)}catch(e){return false}}
+function srcs(el,a){if(!a||!a.length)return;var d=document.createElement("div");d.style.cssText="margin-top:8px;font-size:13px;display:flex;flex-direction:column;gap:2px";a.slice(0,6).forEach(function(x){if(!x||!/^https?:\/\//i.test(x.url))return;var l=document.createElement("a");l.href=x.url;l.target="_blank";l.rel="noopener noreferrer";l.textContent="🔗 "+(x.title||x.url);l.style.color="inherit";d.appendChild(l)});el.appendChild(d)}
+async function saveOut(b,n,h){try{var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);h.textContent=""}catch(e){shareBlob(b,n,h)}}
+function svgBlob(svg,f,n){return new Promise(function(res,rej){var t=svg.replace(/<svg\b([^>]*)>/i,function(m,a){a=a.replace(/\s(width|height)\s*=\s*("[^"]*"|'[^']*')/gi,"");if(!/viewBox/i.test(a))a+=' viewBox="0 0 800 800"';return '<svg width="'+n+'" height="'+n+'"'+a+'>'});var im=new Image();im.onload=function(){var c=document.createElement("canvas");c.width=c.height=n;var x=c.getContext("2d");if(f==="jpg"){x.fillStyle="#fff";x.fillRect(0,0,n,n)}x.drawImage(im,0,0,n,n);c.toBlob(function(b){b?res(b):rej()},f==="jpg"?"image/jpeg":"image/png",.95)};im.onerror=rej;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(t)})}
 /* images */
 function cleanSvg(t){var m=t.match(/<svg[\s\S]*<\/svg>/i);if(!m)return null;var s=m[0].replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi,"").replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi,"").replace(/(xlink:)?href\s*=\s*("(?!#)[^"]*"|'(?!#)[^']*')/gi,"");if(!/xmlns=/.test(s))s=s.replace("<svg",'<svg xmlns="http://www.w3.org/2000/svg"');return s}
 async function shareBlob(b,n,h){try{var f=new File([b],n,{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}h.textContent="برای ذخیره، روی تصویر نگه دارید (یا کلیک راست کنید) و «ذخیره تصویر» را بزنید."}
 $("im").onclick=function(e){var b=e.target.closest("button");if(!b)return;document.querySelectorAll("#im button").forEach(function(x){x.classList.toggle("on",x===b)});$("m-gen").hidden=b.dataset.m!=="gen";$("m-edt").hidden=b.dataset.m!=="edt"};
 var svgTxt="";
-$("gb").onclick=async function(){var t=$("gp").value.trim();if(!t||busy)return;var s=await getS();if(!s){$("gm").textContent="اتصال به هوش مصنوعی در دسترس نیست.";return}
+$("gb").onclick=async function(){var t=$("gp").value.trim();if(!t||busy)return;if(/jpe?g|جی\s?پی\s?جی/i.test(t))$("gf").value="jpg";else if(/png|پی\s?ان\s?جی/i.test(t))$("gf").value="png";var s=await getS();if(!s){$("gm").textContent="اتصال به هوش مصنوعی در دسترس نیست.";return}
 busy=true;$("gb").disabled=true;$("gm").className="";$("gm").textContent="در حال طراحی…";
 try{var r=await s("یک تصویر SVG با جزئیات بالا، تمیز و شیک بساز؛ با گرادیان‌های نرم، سایه‌های ظریف و ترکیب‌بندی متعادل. viewBox باید 0 0 800 800 باشد. سبک: "+$("gs").value+". موضوع: "+t+"\nفقط کد <svg> را بنویس، بدون توضیح، بدون script، بدون تصویر یا لینک خارجی.",{cache:false});
 var v=cleanSvg(r.text);if(!v)throw 0;svgTxt=v;$("go").src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(v);$("go").hidden=false;$("gd").hidden=false;$("gm").textContent=""}
 catch(e){$("gm").className="err";$("gm").textContent="ساخت تصویر ناموفق بود. توضیح را تغییر دهید و دوباره تلاش کنید."}
 busy=false;$("gb").disabled=false};
-$("gd").onclick=function(){if(svgTxt)shareBlob(new Blob([svgTxt],{type:"image/svg+xml"}),"afd-image.svg",$("gh"))};
+$("gd").onclick=async function(){if(!svgTxt)return;var f=$("gf").value,h=$("gh");h.textContent="";try{var b=f==="svg"?new Blob([svgTxt],{type:"image/svg+xml"}):await svgBlob(svgTxt,f,2048);saveOut(b,"afd-image."+f,h)}catch(e){h.textContent="تبدیل تصویر ناموفق بود."}};
 var src=null,rot=0,flip=false,V={},cv=$("ec"),cx=cv.getContext("2d");
 [["br","روشنایی",-100,100],["ct","کنتراست",-100,100],["sa","اشباع رنگ",-100,100],["wm","گرمی رنگ",-100,100],["gr","سیاه‌وسفید",0,100],["se","سپیا",0,100],["vg","وینیت",0,80]].forEach(function(a){V[a[0]]=0;var d=document.createElement("div");d.className="sl";d.innerHTML="<span>"+a[1]+"</span><input type='range' id='s_"+a[0]+"' min='"+a[2]+"' max='"+a[3]+"' value='0' aria-label='"+a[1]+"'>";d.querySelector("input").oninput=function(){V[a[0]]=+this.value;draw()};$("es").appendChild(d)});
 function draw(){if(!src)return;var sw=src.width,sh=src.height,q=rot%2===1;cv.width=q?sh:sw;cv.height=q?sw:sh;cx.save();cx.translate(cv.width/2,cv.height/2);cx.rotate(rot*Math.PI/2);if(flip)cx.scale(-1,1);cx.drawImage(src,-sw/2,-sh/2);cx.restore();
@@ -208,7 +232,7 @@ if(V.vg){var m=Math.min(cv.width,cv.height),M=Math.max(cv.width,cv.height),gr=cx
 function rst(){Object.keys(V).forEach(function(k){V[k]=0;$("s_"+k).value=0});draw()}
 $("ef").onchange=function(){var f=this.files[0];if(!f||!/^image\//.test(f.type))return;var u=URL.createObjectURL(f),im=new Image();im.onload=function(){var k=Math.min(1,1400/Math.max(im.width,im.height));src=document.createElement("canvas");src.width=Math.round(im.width*k);src.height=Math.round(im.height*k);src.getContext("2d").drawImage(im,0,0,src.width,src.height);URL.revokeObjectURL(u);rot=0;flip=false;$("ew").hidden=false;$("eo").hidden=true;rst()};im.onerror=function(){URL.revokeObjectURL(u)};im.src=u};
 $("er").onclick=function(){rot=(rot+1)%4;draw()};$("ep").onclick=function(){flip=!flip;draw()};$("ez").onclick=function(){rot=0;flip=false;rst()};
-$("ed").onclick=function(){if(!src)return;cv.toBlob(function(b){if(!b)return;$("eo").src=URL.createObjectURL(b);$("eo").hidden=false;shareBlob(b,"afd-edit.png",$("eh"))},"image/png")};
+$("ed").onclick=function(){if(!src)return;var f=$("ef2").value;cv.toBlob(function(b){if(!b)return;$("eo").src=URL.createObjectURL(b);$("eo").hidden=false;saveOut(b,"afd-edit."+f,$("eh"))},f==="jpg"?"image/jpeg":"image/png",.95)};
 $("hl").src=APPLE;drawTools();
 })();
 </script>
