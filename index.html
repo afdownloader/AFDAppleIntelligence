@@ -141,20 +141,28 @@ var ENDPOINT="https://afdappleintelligence.afdownloader82.workers.dev";
 var FREE="https://text.pollinations.ai/openai";
 async function freeAI(input,o){o=o||{};
 var msgs=typeof input==="string"?[{role:"user",content:input}]:input;
-var r;try{r=await fetch(FREE,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",messages:msgs,stream:true}),signal:o.signal})}catch(err){if(err&&err.name==="AbortError")throw err;var ne=new Error("net");ne.detail="اتصال به سرویس رایگان برقرار نشد.";throw ne}
-if(!r.ok){var e=new Error("HTTP "+r.status);e.detail="HTTP "+r.status+(r.status===429?" — سقف درخواست رایگان پر شده؛ چند ثانیه بعد دوباره تلاش کنید":"");e.code=r.status===429?"rate_limited":"error";throw e}
-if((r.headers.get("content-type")||"").indexOf("json")>-1){var jj=await r.json();var t=(jj.choices&&jj.choices[0]&&jj.choices[0].message&&jj.choices[0].message.content)||"";if(o.onText)o.onText({text:t});return{text:t,sources:[],truncated:false}}
-var rd=r.body.getReader(),dec=new TextDecoder(),buf="",text="";
-for(;;){var x=await rd.read();if(x.done)break;buf+=dec.decode(x.value,{stream:true});var ls=buf.split("\n");buf=ls.pop();
+var wf=window.__wf?" (Worker: "+window.__wf+")":"",lastd="",tries=[{stream:true},{stream:false}];
+function pump(r,txt){var rd=r.body.getReader(),dec=new TextDecoder(),buf="",text="";
+return(async function(){for(;;){var x=await rd.read();if(x.done)break;var ch=dec.decode(x.value,{stream:true});
+if(txt){text+=ch;if(o.onText)o.onText({text:text,delta:ch});continue}
+buf+=ch;var ls=buf.split("\n");buf=ls.pop();
 for(var i=0;i<ls.length;i++){var l=ls[i].trim();if(l.indexOf("data:")!==0)continue;var d=l.slice(5).trim();if(d==="[DONE]")continue;var j;try{j=JSON.parse(d)}catch(e2){continue}
 var c=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(c){text+=c;if(o.onText)o.onText({text:text,delta:c})}}}
-return{text:text,sources:[],truncated:false}}
+return{text:text,sources:[],truncated:false}})()}
+for(var k=0;k<tries.length;k++){var r;
+try{r=await fetch(FREE,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({messages:msgs},tries[k])),signal:o.signal})}catch(err){if(err&&err.name==="AbortError")throw err;lastd="اتصال برقرار نشد";continue}
+if(!r.ok){var tx="";try{tx=await r.text()}catch(_){}lastd="HTTP "+r.status+" — "+tx.slice(0,160);if(r.status===429){var e=new Error("rl");e.code="rate_limited";throw e}continue}
+if((r.headers.get("content-type")||"").indexOf("json")>-1){var jj=await r.json();var t=(jj.choices&&jj.choices[0]&&jj.choices[0].message&&jj.choices[0].message.content)||"";if(t){if(o.onText)o.onText({text:t});return{text:t,sources:[],truncated:false}}lastd="پاسخ خالی";continue}
+return pump(r,false)}
+try{var last=String(msgs[msgs.length-1].content||"").slice(-1500);var g=await fetch("https://text.pollinations.ai/"+encodeURIComponent("به زبان کاربر پاسخ بده.\n"+last),{signal:o.signal});
+if(g.ok)return pump(g,true);lastd="GET HTTP "+g.status}catch(err2){if(err2&&err2.name==="AbortError")throw err2}
+var ee=new Error("free");ee.detail=lastd+wf;throw ee}
 function mkAI(){
 var f=async function(input,o){o=o||{};
 if(/YOUR-WORKER/.test(ENDPOINT))return freeAI(input,o);
 var msgs=typeof input==="string"?[{role:"user",content:input}]:input;
-var r;try{r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,web:!!o.webSearch}),signal:o.signal})}catch(err){if(err&&err.name==="AbortError")throw err;return freeAI(input,o)}
-if(r.status===401||r.status===403||r.status>=500)return freeAI(input,o);if(!r.ok){var tx="";try{tx=await r.text()}catch(_){}var dm=tx;try{var jj=JSON.parse(tx);dm=(jj.error&&jj.error.message)||tx}catch(_){}var e=new Error("HTTP "+r.status);e.detail="HTTP "+r.status+" — "+String(dm).slice(0,220);e.code=r.status===429?"rate_limited":"error";throw e}
+var r;try{r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:msgs,web:!!o.webSearch}),signal:o.signal})}catch(err){if(err&&err.name==="AbortError")throw err;window.__wf="شبکه";return freeAI(input,o)}
+if(r.status===401||r.status===403||r.status>=500){window.__wf="HTTP "+r.status;return freeAI(input,o)}if(!r.ok){var tx="";try{tx=await r.text()}catch(_){}var dm=tx;try{var jj=JSON.parse(tx);dm=(jj.error&&jj.error.message)||tx}catch(_){}var e=new Error("HTTP "+r.status);e.detail="HTTP "+r.status+" — "+String(dm).slice(0,220);e.code=r.status===429?"rate_limited":"error";throw e}
 var rd=r.body.getReader(),dec=new TextDecoder(),buf="",text="",sources=[],seen={};
 for(;;){var x=await rd.read();if(x.done)break;buf+=dec.decode(x.value,{stream:true});var ls=buf.split("\n");buf=ls.pop();
 for(var i=0;i<ls.length;i++){var l=ls[i];if(l.indexOf("data: ")!==0)continue;var j;try{j=JSON.parse(l.slice(6))}catch(e){continue}
